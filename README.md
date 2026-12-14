@@ -12,12 +12,20 @@ Source for [sunseterp.org](https://sunseterp.org/), the public website of
 - Served by GitHub Pages with the custom domain in `CNAME`.
 - `assets/sunseterp-logo.svg` is the logo. The PNG icons and `assets/og-banner.png` are
   rendered from it.
-- Documentation is not published yet. The site links to GitHub until it is.
+- The documentation under `/docs/` is not in this repository. The workflow
+  `.github/workflows/site.yml` checks out `docs/` from `SunsetERP/SunsetERP`, renders it
+  with the shared `SiteNetSoft/GitHub-Actions` actions (`render-diagrams` in check mode,
+  then `asciidoc-site` into `_out/docs`), copies the hand-written pages next to it, runs
+  the site checks and deploys the result to GitHub Pages. It runs on a push to `main`, on
+  a `docs-updated` repository dispatch from the SunsetERP build, by hand, and weekly.
+  The generated docs pages link this repository's `assets/css/main.css` and
+  `assets/js/theme.js`, so the tokens and the colour-scheme toggle apply to them too.
 
 ## Checks before a change lands
 
 - Validate the HTML with the Nu HTML Checker, for example
-  `podman run --rm -i ghcr.io/validator/validator:latest vnu --stdin < index.html`.
+  `podman run --rm -v "$PWD:/data:ro,z" ghcr.io/validator/validator:latest vnu --skip-non-html --also-check-css /data`.
+  The workflow runs the same check on the whole artifact, generated docs included.
 - Keep the WCAG 2.2 AA rules: one `h1`, landmarks, the skip link, visible focus,
   4.5:1 text contrast in both schemes, animation only under
   `prefers-reduced-motion: no-preference`.

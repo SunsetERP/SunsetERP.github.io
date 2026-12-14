@@ -1,9 +1,188 @@
 <!DOCTYPE html>
-<html lang="en-US">
-<meta charset="utf-8">
-<title>You will be redirected shortly</title>
-<meta http-equiv="refresh" content="0; url=starter.html">
-<h1>Redirecting&hellip;</h1>
-<a href="starter.html">Click here if you are not redirected.</a>
-<script>location = "starter.html"</script>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>SunsetERP — Apache OFBiz on Quarkus</title>
+	<meta name="description" content="SunsetERP is the Apache OFBiz data model, entity engine and service engine ported to Quarkus. REST and SOAP APIs, Keycloak sign-in, JVM or native image. Alpha, Apache 2.0.">
+	<link rel="canonical" href="https://sunseterp.org/">
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="SunsetERP">
+	<meta property="og:title" content="SunsetERP">
+	<meta property="og:description" content="Apache OFBiz's data model, entity engine and service engine, ported to Quarkus. REST and SOAP APIs, Keycloak sign-in, JVM or native image.">
+	<meta property="og:url" content="https://sunseterp.org/">
+	<meta property="og:image" content="https://sunseterp.org/assets/og-banner.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="SunsetERP logo with the words: Apache OFBiz on Quarkus.">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="SunsetERP">
+	<meta name="twitter:description" content="Apache OFBiz's data model, entity engine and service engine, ported to Quarkus. REST and SOAP APIs, Keycloak sign-in, JVM or native image.">
+	<meta name="twitter:image" content="https://sunseterp.org/assets/og-banner.png">
+	<meta name="theme-color" content="#fbf7f3" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#171210" media="(prefers-color-scheme: dark)">
+	<link rel="icon" type="image/svg+xml" href="assets/sunseterp-logo.svg">
+	<link rel="icon" href="favicon.ico" sizes="32x32">
+	<link rel="icon" type="image/png" href="assets/favicon-16x16.png" sizes="16x16">
+	<link rel="icon" type="image/png" href="assets/favicon-32x32.png" sizes="32x32">
+	<link rel="icon" type="image/png" href="assets/android-chrome-192x192.png" sizes="192x192">
+	<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+	<link rel="manifest" href="site.webmanifest">
+	<script type="application/ld+json">
+	{
+		"@context": "https://schema.org",
+		"@graph": [
+			{
+				"@type": "Organization",
+				"@id": "https://sunseterp.org/#org",
+				"name": "SunsetERP",
+				"url": "https://sunseterp.org/",
+				"logo": "https://sunseterp.org/assets/android-chrome-512x512.png",
+				"sameAs": ["https://github.com/SunsetERP"],
+				"parentOrganization": {
+					"@type": "Organization",
+					"name": "SiteNetSoft",
+					"url": "https://sitenetsoft.org/"
+				}
+			},
+			{
+				"@type": "SoftwareApplication",
+				"@id": "https://sunseterp.org/#app",
+				"name": "SunsetERP",
+				"url": "https://sunseterp.org/",
+				"applicationCategory": "BusinessApplication",
+				"operatingSystem": "Linux, macOS, Windows",
+				"softwareRequirements": "Java 25 or a GraalVM native image",
+				"license": "https://www.apache.org/licenses/LICENSE-2.0",
+				"isBasedOn": "https://ofbiz.apache.org/",
+				"publisher": { "@id": "https://sunseterp.org/#org" },
+				"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+			}
+		]
+	}
+	</script>
+	<link rel="stylesheet" href="assets/css/main.css">
+	<script>
+		(function () {
+			var s = localStorage.getItem("pha-color-scheme");
+			if (s === "light" || s === "dark") document.documentElement.dataset.theme = s;
+		})();
+	</script>
+	<script src="assets/js/theme.js" defer></script>
+</head>
+<body>
+	<a class="skip-link" href="#main">Skip to content</a>
+	<header class="site-header">
+		<a class="brand" href="/">
+			<img src="assets/sunseterp-logo.svg" alt="" width="28" height="28">
+			SunsetERP
+		</a>
+		<nav class="site-nav" aria-label="Main">
+			<ul>
+				<li><a href="#about">About</a></li>
+				<li><a href="#stack">Stack</a></li>
+				<li><a href="#follow">Follow</a></li>
+				<li><a href="https://github.com/SunsetERP">GitHub</a></li>
+				<li>
+					<button class="theme-toggle" id="theme-toggle" type="button" hidden>
+						<svg class="icon-system" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M 12 3 a 9 9 0 0 1 0 18 Z" fill="currentColor" stroke="none"/></svg>
+						<svg class="icon-light" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+						<svg class="icon-dark" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+					</button>
+				</li>
+			</ul>
+		</nav>
+	</header>
+	<main id="main">
+		<section class="hero" aria-labelledby="hero-title">
+			<img class="hero-logo" src="assets/sunseterp-logo.svg" alt="" width="120" height="120">
+			<h1 class="hero-title" id="hero-title">SunsetERP</h1>
+			<p class="hero-tagline">Apache OFBiz, ported to Quarkus.</p>
+			<p class="hero-intro">SunsetERP keeps the data model, entity engine and service engine of Apache OFBiz. It runs them on Quarkus and Java 25, as a plain jar or as a native image. Every function is an API.</p>
+			<p class="hero-actions">
+				<a class="button" href="https://github.com/SunsetERP">Source on GitHub</a>
+				<a class="button button--secondary" href="#stack">See the stack</a>
+			</p>
+			<div class="status" role="note">
+				<p><strong>Status: alpha.</strong> SunsetERP is not production-ready. APIs, configuration keys and module names still change without notice. There is no stable release yet.</p>
+			</div>
+		</section>
+
+		<section class="section" id="about" aria-labelledby="about-title">
+			<h2 class="section-title" id="about-title">What it is</h2>
+			<p class="section-note">Apache OFBiz is a mature, open source ERP. SunsetERP takes its core and moves it to a current Java runtime.</p>
+			<ul class="card-grid">
+				<li class="card">
+					<h3 class="card-name">The OFBiz core stays</h3>
+					<p class="card-desc">The entities, services and applications that OFBiz users know are the same. The data model is untouched, so existing OFBiz data loads as is.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Runs on Quarkus</h3>
+					<p class="card-desc">Tomcat and the OFBiz container system are gone. Quarkus 3.40 on Java 25 boots the engines. Build a JVM jar or a GraalVM native image from the same code.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">API first</h3>
+					<p class="card-desc">REST under <code>/sunseterp/v1</code> with HAL links, a schema.org context, RFC 9457 Problem Details and an OpenAPI 3.1 document. SOAP for systems that need it.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Keycloak signs users in</h3>
+					<p class="card-desc">SunsetERP has no login form of its own. Keycloak authenticates users over OIDC, and the application maps the token to an OFBiz user.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Built to be observed</h3>
+					<p class="card-desc">Every request carries an OpenTelemetry trace. Logs are structured JSON, ready for your log pipeline.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Server-rendered UI, in progress</h3>
+					<p class="card-desc">The frontend is being built on PatternFly 6 with htmx and Alpine.js, through quarkus-pha. No React, no client-side build.</p>
+				</li>
+			</ul>
+		</section>
+
+		<section class="section" id="stack" aria-labelledby="stack-title">
+			<h2 class="section-title" id="stack-title">The stack</h2>
+			<p class="section-note">What SunsetERP is made of today. Versions move as the project moves.</p>
+			<dl class="stack">
+				<div><dt>Runtime</dt><dd>Quarkus 3.40, Java 25</dd></div>
+				<div><dt>Packaging</dt><dd>JVM jar or GraalVM native image</dd></div>
+				<div><dt>Data and services</dt><dd>Apache OFBiz entity engine and service engine</dd></div>
+				<div><dt>REST</dt><dd>HAL, schema.org context, RFC 9457 Problem Details, OpenAPI 3.1</dd></div>
+				<div><dt>SOAP</dt><dd>Apache CXF, off by default</dd></div>
+				<div><dt>Authentication</dt><dd>Keycloak over OIDC</dd></div>
+				<div><dt>Observability</dt><dd>OpenTelemetry traces, structured JSON logs, Micrometer metrics</dd></div>
+				<div><dt>Frontend</dt><dd>PatternFly 6, htmx, Alpine.js, through quarkus-pha (in progress)</dd></div>
+				<div><dt>Distribution</dt><dd>Maven Central under <code>org.sitenetsoft.sunseterp</code> (planned)</dd></div>
+				<div><dt>License</dt><dd>Apache 2.0</dd></div>
+			</dl>
+		</section>
+
+		<section class="section" id="follow" aria-labelledby="follow-title">
+			<h2 class="section-title" id="follow-title">Follow the project</h2>
+			<p class="section-note">Documentation is in preparation and will live on this site. Until then, GitHub is the place to read and ask.</p>
+			<ul class="link-list">
+				<!-- OWNER: the main repository moves to SunsetERP/SunsetERP. Until the move, the code is in a private repository and these three links lead to the organization page. -->
+				<li><a href="https://github.com/SunsetERP">GitHub organization</a> <span class="note">· source code and issues</span></li>
+				<!-- OWNER: add Discussions and Releases links here once SunsetERP/SunsetERP is public and Discussions are enabled -->
+				<li><a href="https://sitenetsoft.org/">SiteNetSoft</a> <span class="note">· the company behind SunsetERP</span></li>
+				<li><a href="https://ofbiz.apache.org/">Apache OFBiz</a> <span class="note">· the project SunsetERP is based on</span></li>
+			</ul>
+		</section>
+	</main>
+	<footer class="site-footer">
+		<div class="site-footer-inner">
+			<div class="h-card">
+				<img class="u-logo" src="assets/sunseterp-logo.svg" alt="" width="40" height="40">
+				<div>
+					<p><a class="p-name u-url" rel="me" href="https://sunseterp.org/">SunsetERP</a></p>
+					<p class="p-summary">Apache OFBiz's data model and engines on Quarkus. A SiteNetSoft project.</p>
+				</div>
+			</div>
+			<ul class="footer-links">
+				<li><a rel="me" href="https://github.com/SunsetERP">GitHub</a></li>
+				<li><a href="https://sitenetsoft.org/">SiteNetSoft</a></li>
+				<li><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a></li>
+			</ul>
+		</div>
+	</footer>
+</body>
 </html>

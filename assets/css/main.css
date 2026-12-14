@@ -1,0 +1,479 @@
+/* sunseterp.org — hand-written, no build step.
+   Order: tokens → base → layout → components → motion.
+   Token structure follows sitenetsoft.org; only the values differ. */
+
+/* ---------- tokens ---------- */
+:root {
+  color-scheme: light dark;
+
+  /* primitive: the logo palette */
+  --sun: #feb529;
+  --orange: #e85728;
+  --red: #d93322;
+  --deep-red: #7a1512;
+
+  /* semantic — light. Contrast checked against --color-bg and --color-surface:
+     text 16.5:1, muted 7.4:1, accent 6.1:1, white on accent 6.5:1. */
+  --color-bg: #fbf7f3;
+  --color-surface: #ffffff;
+  --color-text: #1f1714;
+  --color-muted: #5c4f49;
+  --color-accent: #b71e16; /* logo red darkened for AA on light bg */
+  --color-accent-hover: #9b1c16;
+  --color-on-accent: #ffffff;
+  --color-line: #e6ddd6;
+  --color-status: #b97a1c;
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4.5rem;
+
+  --radius: 0.625rem;
+  --measure: 42rem;
+  --page-max: 64rem;
+}
+
+/* Dark tokens apply when the OS prefers dark and the user hasn't forced light,
+   or when the user forces dark via the toggle (data-theme set by assets/js/theme.js,
+   persisted in localStorage "pha-color-scheme" — shared with quarkus-pha pages on
+   this origin). Contrast on --color-bg: text 15.9:1, muted 7.8:1, accent 10.5:1,
+   dark text on accent 10:1. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #171210;
+    --color-surface: #231b18;
+    --color-text: #f3ece6;
+    --color-muted: #b3a59d;
+    --color-accent: #feb529;
+    --color-accent-hover: #f5a04a;
+    --color-on-accent: #1f1714;
+    --color-line: #3a2e29;
+    --color-status: #d99a3d;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #171210;
+  --color-surface: #231b18;
+  --color-text: #f3ece6;
+  --color-muted: #b3a59d;
+  --color-accent: #feb529;
+  --color-accent-hover: #f5a04a;
+  --color-on-accent: #1f1714;
+  --color-line: #3a2e29;
+  --color-status: #d99a3d;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+
+html { scroll-padding-top: var(--space-4); }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  line-height: 1.6;
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-text-size-adjust: 100%;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.3em;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  overflow-wrap: anywhere;
+}
+
+/* The skip link is the first focusable element; it stays off-screen until focused. */
+.skip-link {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 10;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+  outline-color: var(--color-text);
+}
+
+/* ---------- layout ---------- */
+.site-header,
+.hero,
+.section,
+.site-footer-inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--space-3);
+}
+
+@media (min-width: 40rem) {
+  .site-header,
+  .hero,
+  .section,
+  .site-footer-inner { padding-inline: var(--space-4); }
+}
+
+/* ---------- header and nav ---------- */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.brand img {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.site-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.site-nav a {
+  display: inline-block;
+  min-height: 1.5rem; /* target size ≥ 24 px with the line box */
+  padding: 0.25rem 0.125rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.site-nav a:hover { color: var(--color-accent); text-decoration: underline; }
+
+/* ---------- hero ---------- */
+.hero {
+  text-align: center;
+  padding-block: var(--space-5) var(--space-5);
+}
+
+@media (min-width: 40rem) {
+  .hero { padding-block: var(--space-6) var(--space-5); }
+}
+
+.hero-logo {
+  width: 7.5rem;
+  height: auto;
+}
+
+.hero-title {
+  margin: var(--space-3) 0 0;
+  font-size: clamp(2.25rem, 6vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.hero-tagline {
+  margin: var(--space-2) 0 0;
+  font-size: clamp(1.125rem, 2.5vw, 1.375rem);
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.hero-intro {
+  max-width: var(--measure);
+  margin: var(--space-4) auto 0;
+  color: var(--color-muted);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.button--secondary {
+  background: var(--color-surface);
+  color: var(--color-accent);
+}
+
+.button--secondary:hover {
+  background: var(--color-surface);
+  color: var(--color-accent-hover);
+}
+
+/* ---------- status note ---------- */
+.status {
+  max-width: var(--measure);
+  margin: var(--space-4) auto 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-line);
+  border-left: 0.25rem solid var(--color-status);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  text-align: left;
+  font-size: 0.9375rem;
+}
+
+.status p { margin: 0; }
+
+.status strong { color: var(--color-text); }
+
+/* ---------- sections ---------- */
+.section { padding-block: var(--space-5); }
+
+.section-title {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.section-note {
+  margin: var(--space-2) 0 var(--space-4);
+  max-width: var(--measure);
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.section p { max-width: var(--measure); }
+
+/* ---------- cards ---------- */
+.card-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-3);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.card-name {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.card-desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--color-muted);
+}
+
+/* ---------- stack list ---------- */
+.stack {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.stack > div {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.stack dt {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+.stack dd {
+  margin: 0;
+}
+
+/* ---------- link list ---------- */
+.link-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.link-list a {
+  display: inline-block;
+  padding-block: 0.125rem;
+}
+
+.link-list .note {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+/* ---------- theme toggle ---------- */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* one icon per scheme state; data-theme absent = system */
+.theme-toggle svg { display: none; }
+
+:root:not([data-theme]) .theme-toggle .icon-system,
+:root[data-theme="light"] .theme-toggle .icon-light,
+:root[data-theme="dark"] .theme-toggle .icon-dark { display: block; }
+
+/* ---------- footer ---------- */
+.site-footer {
+  margin-top: var(--space-5);
+  border-top: 1px solid var(--color-line);
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.site-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+}
+
+.h-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.h-card .u-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.h-card p { margin: 0; }
+
+.h-card .p-name {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.footer-links a {
+  display: inline-block;
+  padding-block: 0.25rem;
+}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: border-color 0.15s ease; }
+
+  .hero > * {
+    animation: rise 0.5s ease-out backwards;
+  }
+
+  .hero > :nth-child(2) { animation-delay: 0.08s; }
+  .hero > :nth-child(3) { animation-delay: 0.16s; }
+  .hero > :nth-child(4) { animation-delay: 0.24s; }
+  .hero > :nth-child(5) { animation-delay: 0.32s; }
+  .hero > :nth-child(6) { animation-delay: 0.4s; }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+}

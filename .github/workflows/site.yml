@@ -6,7 +6,7 @@
 # build after a green master build, a manual run, and once a week as a safety
 # net. The reusable steps live in SiteNetSoft/GitHub-Actions.
 #
-# While SunsetERP/SunsetERP is private, the checkout needs a fine-grained
+# While the documentation repository is private, the checkout needs a fine-grained
 # personal access token with read access to that repository's contents,
 # stored in this repository as the secret SUNSETERP_DOCS_TOKEN. Once the
 # repository is public, delete the secret: the expression below falls back
@@ -33,7 +33,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DOCS_REPO: SunsetERP/SunsetERP
+  # The code lives in jnbdz/SunsetERP-v2 until it moves to SunsetERP/SunsetERP;
+  # after the move, set the repository variable DOCS_REPO (or change this default).
+  DOCS_REPO: ${{ vars.DOCS_REPO || 'jnbdz/SunsetERP-v2' }}
   DOCS_REF: master
 
 jobs:

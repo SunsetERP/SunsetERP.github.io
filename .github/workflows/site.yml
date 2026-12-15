@@ -1,0 +1,127 @@
+# Builds and publishes sunseterp.org: the hand-written pages of this repository
+# plus the documentation rendered from the AsciiDoc sources in
+# SunsetERP/SunsetERP (docs/). One origin, one deploy, one theme.
+#
+# Runs on: a push to main, a `docs-updated` dispatch sent by the SunsetERP
+# build after a green master build, a manual run, and once a week as a safety
+# net. The reusable steps live in SiteNetSoft/GitHub-Actions.
+#
+# While the documentation repository is private, the checkout needs a fine-grained
+# personal access token with read access to that repository's contents,
+# stored in this repository as the secret SUNSETERP_DOCS_TOKEN. Once the
+# repository is public, delete the secret: the expression below falls back
+# to the workflow's own token.
+
+name: Build and deploy the site
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [docs-updated]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # The code lives in jnbdz/SunsetERP-v2 until it moves to SunsetERP/SunsetERP;
+  # after the move, set the repository variable DOCS_REPO (or change this default).
+  DOCS_REPO: ${{ vars.DOCS_REPO || 'jnbdz/SunsetERP-v2' }}
+  DOCS_REF: master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@v7
+
+      - name: Check out the documentation sources
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.DOCS_REPO }}
+          ref: ${{ github.event.client_payload.ref || env.DOCS_REF }}
+          token: ${{ secrets.SUNSETERP_DOCS_TOKEN || github.token }}
+          path: _src/sunseterp
+          sparse-checkout: docs
+          sparse-checkout-cone-mode: true
+
+      - name: Diagrams match their sources
+        uses: SiteNetSoft/GitHub-Actions/render-diagrams@master
+        with:
+          source-dir: _src/sunseterp/docs/diagrams
+          output-dir: _src/sunseterp/docs/modules/ROOT/images
+          mode: check
+
+      - name: Render the documentation
+        uses: SiteNetSoft/GitHub-Actions/asciidoc-site@master
+        with:
+          source-dir: _src/sunseterp/docs
+          output-dir: _out/docs
+          site-name: SunsetERP
+          site-url: https://sunseterp.org
+          base-path: /docs/
+          edit-url-base: https://github.com/${{ env.DOCS_REPO }}/edit/${{ env.DOCS_REF }}/docs/modules/ROOT/pages/
+          home-url: /
+          stylesheet: /assets/css/main.css
+          theme-script: /assets/js/theme.js
+          logo: /assets/sunseterp-logo.svg
+          nav-links: GitHub=https://github.com/SunsetERP
+          og-image: https://sunseterp.org/assets/og-banner.png
+          footer-html: >-
+            Part of <a href="/">SunsetERP</a>, a <a href="https://sitenetsoft.org/">SiteNetSoft</a> project.
+            Released under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.
+
+      - name: Copy the hand-written pages
+        run: |
+          set -euo pipefail
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_out' --exclude '_src' \
+            --exclude '_specs' --exclude '_plans' --exclude 'README.md' --exclude 'LICENSE' \
+            ./ _out/
+          # The docs are served under /docs/; nothing else may claim that path.
+          test -f _out/docs/index.html
+          find _out -type f | sort | head -80
+
+      - name: Site checks
+        run: |
+          set -euo pipefail
+          # Valid HTML and CSS on every page, hand-written and generated.
+          docker run --rm -v "$PWD/_out:/data:ro" ghcr.io/validator/validator:latest \
+            vnu --skip-non-html --also-check-css --errors-only /data
+          # Every page has exactly one h1, a skip link and a main landmark.
+          fail=0
+          while IFS= read -r -d '' page; do
+            h1=$(grep -o '<h1[ >]' "$page" | wc -l)
+            [ "$h1" = 1 ] || { echo "::error file=$page::$h1 h1 elements"; fail=1; }
+            grep -q 'class="skip-link"' "$page" || { echo "::error file=$page::no skip link"; fail=1; }
+            grep -q '<main' "$page" || { echo "::error file=$page::no main landmark"; fail=1; }
+          done < <(find _out -name '*.html' -not -name '404.html' -print0)
+          # Root-relative links from the docs must land on a file in the artifact.
+          while IFS= read -r -d '' page; do
+            while IFS= read -r target; do
+              file="_out${target}"
+              [ -f "$file" ] || [ -f "$file/index.html" ] || [ -f "${file}index.html" ] \
+                || { echo "::error file=$page::$target not in the artifact"; fail=1; }
+            done < <(grep -o 'href="/[^"#]*"\|src="/[^"#]*"' "$page" | sed 's/^[a-z]*="//; s/"$//' | sort -u)
+          done < <(find _out/docs -name '*.html' -print0)
+          exit $fail
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _out
+
+  deploy:
+    needs: build
+    uses: SiteNetSoft/GitHub-Actions/.github/workflows/deploy-pages.yml@master

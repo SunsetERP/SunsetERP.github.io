@@ -1,1 +1,4 @@
 .idea/
+# build output and the checked-out documentation sources of the site workflow
+_out/
+_src/
